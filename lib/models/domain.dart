@@ -150,6 +150,8 @@ class LocalModel {
     this.memoryMb,
     this.description = '',
     this.contextLength,
+    this.sha256,
+    this.errorMessage = '',
   });
 
   final String id;
@@ -165,13 +167,29 @@ class LocalModel {
   final String description;
   final int? contextLength;
 
+  /// HuggingFace 上记录的 LFS sha256，下载完成后据此校验；为空则跳过校验。
+  final String? sha256;
+
+  /// 下载失败时的原因（[ModelStatus.error] 时显示）。
+  final String errorMessage;
+
   String get hfUrl => 'https://huggingface.co/$repoId';
 
-  LocalModel copyWith({ModelStatus? status, double? progress}) => LocalModel(
+  /// 真正下载用的直链（HF 会 302 到 CDN）。
+  String get downloadUrl =>
+      'https://huggingface.co/$repoId/resolve/main/$filename';
+
+  LocalModel copyWith({
+    ModelStatus? status,
+    double? progress,
+    int? sizeMb,
+    String? errorMessage,
+  }) =>
+      LocalModel(
         id: id,
         name: name,
         quant: quant,
-        sizeMb: sizeMb,
+        sizeMb: sizeMb ?? this.sizeMb,
         status: status ?? this.status,
         repoId: repoId,
         filename: filename,
@@ -180,6 +198,8 @@ class LocalModel {
         memoryMb: memoryMb,
         description: description,
         contextLength: contextLength,
+        sha256: sha256,
+        errorMessage: errorMessage ?? this.errorMessage,
       );
 }
 

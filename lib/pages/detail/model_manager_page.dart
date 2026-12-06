@@ -329,34 +329,56 @@ class _ModelTile extends StatelessWidget {
                           _TileAction(label: '取消', onTap: onCancel!),
                       ],
                     ),
+                  ] else if (m.status == ModelStatus.error) ...[
+                    if (m.errorMessage.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        m.errorMessage,
+                        style: AppText.caption(context)
+                            .copyWith(color: AppColors.danger, height: 1.5),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    _DownloadButton(label: '重试', onTap: onAction),
                   ] else if (m.status == ModelStatus.notDownloaded) ...[
                     const SizedBox(height: AppSpacing.md),
-                    GlassButton.custom(
-                      surfaceStyle: GlassSurfaceStyle.solid,
-                      color: AppColors.accentDeep,
-                      onTap: onAction,
-                      child: const Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.cloud_download,
-                                size: 14, color: Colors.white),
-                            SizedBox(width: 5),
-                            Text('下载',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      ),
-                    ),
+                    _DownloadButton(label: '下载', onTap: onAction),
                   ],
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DownloadButton extends StatelessWidget {
+  const _DownloadButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassButton.custom(
+      surfaceStyle: GlassSurfaceStyle.solid,
+      color: AppColors.accentDeep,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(CupertinoIcons.cloud_download,
+                size: 14, color: Colors.white),
+            const SizedBox(width: 5),
+            Text(label,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600)),
           ],
         ),
       ),

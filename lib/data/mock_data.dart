@@ -251,15 +251,22 @@ class MockData {
 
   // ---------------------------------------------------------------- 模型
 
+  /// 模型库。
+  ///
+  /// 仓库 / 文件名 / 体积 / sha256 都取自 HuggingFace 上的真实文件（2026-12），
+  /// 「下载」走的就是这些仓库的 resolve 直链。lm1–lm3 标成 ready 只是演示用的
+  /// 种子数据，真机上并没有对应文件；接入本地推理时要改成按磁盘实际情况初始化。
   static List<LocalModel> models() => [
         LocalModel(
           id: 'lm1',
           name: 'Qwen3-1.7B-Instruct',
           quant: 'Q4_K_M',
-          sizeMb: 1120,
+          sizeMb: 1056,
           status: ModelStatus.ready,
-          repoId: 'Qwen/Qwen3-1.7B-GGUF',
+          repoId: 'unsloth/Qwen3-1.7B-GGUF',
           filename: 'Qwen3-1.7B-Q4_K_M.gguf',
+          sha256:
+              'b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897',
           tokensPerSec: 38.4,
           memoryMb: 1180,
           contextLength: 4096,
@@ -268,11 +275,13 @@ class MockData {
         LocalModel(
           id: 'lm2',
           name: 'Qwen3-0.6B-Instruct',
-          quant: 'Q4_0',
-          sizeMb: 398,
+          quant: 'Q4_K_M',
+          sizeMb: 378,
           status: ModelStatus.ready,
-          repoId: 'Qwen/Qwen3-0.6B-GGUF',
-          filename: 'Qwen3-0.6B-Q4_0.gguf',
+          repoId: 'unsloth/Qwen3-0.6B-GGUF',
+          filename: 'Qwen3-0.6B-Q4_K_M.gguf',
+          sha256:
+              'ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a',
           tokensPerSec: 71.2,
           memoryMb: 430,
           contextLength: 4096,
@@ -282,10 +291,12 @@ class MockData {
           id: 'lm3',
           name: 'Gemma-3-4B-it',
           quant: 'Q4_K_M',
-          sizeMb: 2480,
+          sizeMb: 2374,
           status: ModelStatus.ready,
-          repoId: 'google/gemma-3-4b-it-qat-q4_0-gguf',
+          repoId: 'unsloth/gemma-3-4b-it-GGUF',
           filename: 'gemma-3-4b-it-Q4_K_M.gguf',
+          sha256:
+              '04a43a22e8d2003deda5acc262f68ec1005fa76c735a9962a8c77042a74a7d19',
           contextLength: 8192,
           description: '质量更高，需要新机型与内存授权。',
         ),
@@ -293,10 +304,12 @@ class MockData {
           id: 'lm4',
           name: 'Llama-3.2-3B-Instruct',
           quant: 'Q4_K_M',
-          sizeMb: 2020,
+          sizeMb: 1926,
           status: ModelStatus.notDownloaded,
           repoId: 'bartowski/Llama-3.2-3B-Instruct-GGUF',
           filename: 'Llama-3.2-3B-Instruct-Q4_K_M.gguf',
+          sha256:
+              '6c1a2b41161032677be168d354123594c0e6e67d2b9227c84f296ad037c728ff',
           contextLength: 8192,
           description: '英文与工具调用稳定，中文弱一些。',
         ),
@@ -304,10 +317,12 @@ class MockData {
           id: 'lm5',
           name: 'Qwen3-4B-Instruct-2507',
           quant: 'Q4_K_M',
-          sizeMb: 2560,
+          sizeMb: 2382,
           status: ModelStatus.notDownloaded,
-          repoId: 'Qwen/Qwen3-4B-Instruct-2507-GGUF',
+          repoId: 'unsloth/Qwen3-4B-Instruct-2507-GGUF',
           filename: 'Qwen3-4B-Instruct-2507-Q4_K_M.gguf',
+          sha256:
+              '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597',
           contextLength: 8192,
           description: '更强的推理与指令跟随，代价是内存。',
         ),

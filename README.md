@@ -22,6 +22,18 @@ flutter build web -t tool/preview/main.dart --release -o build/preview
 #      &theme=minimal     （关掉玻璃着色器）
 ```
 
+## 功能进度
+
+- [x] **模型下载（真实）**：`lib/services/model_downloader.dart` 走 HTTP(S)，
+  先写 `<目标>.part`，用 `Range` 断点续传，`Content-Range` 拿总大小，完成后按
+  HuggingFace 的 LFS sha256 校验，再原子改名；暂停保留 `.part`，取消删残片。
+  文件落在 `lib/services/model_storage.dart` 指向的沙盒目录
+  （iOS 为 `$HOME/Documents/Models`）。模型元数据里的仓库 / 文件名 / 体积 /
+  sha256 都是 HF 上的真实文件。
+- [ ] 本地推理（llama.cpp FFI）
+- [ ] MCP 客户端（Streamable HTTP）
+- [ ] 短信过滤扩展（iOS 原生 Extension）
+
 ## 几条容易踩的约定
 
 - **数据层必须建在 `MaterialApp` 之上**（`main.dart` 里的 `_StewardAppState`）。
