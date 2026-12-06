@@ -1,0 +1,35 @@
+{
+    "name": "Steward 本地管家",
+    "short_name": "Steward",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0B0C0E",
+    "theme_color": "#0B0C0E",
+    "description": "本地大模型管家：执行、提醒与短信过滤。",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

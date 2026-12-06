@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Steward — 本地大模型管家：执行、提醒与短信过滤。">
+  <meta name="theme-color" content="#0B0C0E">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Steward">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Steward</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0B0C0E;
+      overscroll-behavior: none;
+    }
+    #boot {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0B0C0E;
+      color: #6B7078;
+      font: 13px/1.4 -apple-system, "PingFang SC", system-ui, sans-serif;
+      transition: opacity .3s ease;
+    }
+    #boot.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="boot">正在启动本地运行时…</div>
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('boot');
+      if (el) { el.classList.add('hidden'); setTimeout(function () { el.remove(); }, 400); }
+    });
+  </script>
+</body>
+</html>
