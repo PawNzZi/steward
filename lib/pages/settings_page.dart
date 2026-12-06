@@ -24,13 +24,10 @@ class SettingsPage extends StatelessWidget {
         final tools = servers.fold<int>(0, (a, s) => a + s.toolCount);
         final active = models.active;
 
-        return GlassScaffold(
+        return GlassShell(
           appBar: const GlassAppBar(title: Text('设置')),
-          body: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+          body: ListView(
+              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
               children: [
                 const SectionTitle(title: '核心配置'),
                 _NavCard(
@@ -137,7 +134,6 @@ class SettingsPage extends StatelessWidget {
                 ),
               ],
             ),
-          ),
         );
       },
     );

@@ -19,7 +19,7 @@ class ConversationListPage extends StatelessWidget {
         final store = context.conversations;
         final items = store.items;
 
-        return GlassScaffold(
+        return GlassShell(
           appBar: GlassAppBar(
             title: const Text('对话记录'),
             actions: [
@@ -32,11 +32,9 @@ class ConversationListPage extends StatelessWidget {
               ),
             ],
           ),
-          body: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 32),
+          body: ListView(
+              padding: EdgeInsets.fromLTRB(AppSpacing.lg,
+                  topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, 32),
               children: [
                 Padding(
                   padding: const EdgeInsets.only(
@@ -65,7 +63,6 @@ class ConversationListPage extends StatelessWidget {
                   ),
               ],
             ),
-          ),
         );
       },
     );

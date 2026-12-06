@@ -94,7 +94,7 @@ class _ChatPageState extends State<ChatPage> {
         final conv = store.current;
         final empty = conv.messages.isEmpty;
 
-        return GlassScaffold(
+        return GlassShell(
           appBar: GlassAppBar(
             title: const Text('Steward'),
             actions: [
@@ -108,43 +108,38 @@ class _ChatPageState extends State<ChatPage> {
               ),
             ],
           ),
-          body: SafeArea(
-            top: false,
-            bottom: false,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm),
-                  child: ModelStatusBar(
-                    status: MockData.runtime(),
-                    onTap: () => _showRuntimeSheet(context),
-                  ),
+          body: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(AppSpacing.lg,
+                    topSafeInset(context, extra: AppSpacing.xs), AppSpacing.lg, AppSpacing.sm),
+                child: ModelStatusBar(
+                  status: MockData.runtime(),
+                  onTap: () => _showRuntimeSheet(context),
                 ),
-                Expanded(
-                  child: empty
-                      ? _WelcomeView(onPick: (t) {
-                          _controller.text = t;
-                          _send();
-                        })
-                      : ListView(
-                          controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(AppSpacing.lg,
-                              AppSpacing.sm, AppSpacing.lg, 110),
-                          children: [
-                            _DateDivider(
-                              label: conv.title.isEmpty ? '新对话' : conv.title,
-                            ),
-                            ...conv.messages
-                                .map((m) => MessageBubble(message: m)),
-                            if (_busy) const _TypingIndicator(),
-                          ],
-                        ),
-                ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: empty
+                    ? _WelcomeView(onPick: (t) {
+                        _controller.text = t;
+                        _send();
+                      })
+                    : ListView(
+                        controller: _scroll,
+                        padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 110),
+                        children: [
+                          _DateDivider(
+                            label: conv.title.isEmpty ? '新对话' : conv.title,
+                          ),
+                          ...conv.messages.map((m) => MessageBubble(message: m)),
+                          if (_busy) const _TypingIndicator(),
+                        ],
+                      ),
+              ),
+            ],
           ),
-          bodyOverlays: [
+          overlays: [
             _InputBar(
               controller: _controller,
               busy: _busy,
@@ -153,6 +148,7 @@ class _ChatPageState extends State<ChatPage> {
               onSkills: () => _toast(context, '技能面板：选择一个 SKILL 交给管家'),
             ),
           ],
+          bottomInset: 74 + MediaQuery.paddingOf(context).bottom,
         );
       },
     );
@@ -295,56 +291,52 @@ class _InputBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
           AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
-      child: SafeArea(
-        top: false,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: GlassContainer.card(
-            padding: const EdgeInsets.fromLTRB(
-                AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    GlassIconButton(
-                      icon: const Icon(CupertinoIcons.square_grid_2x2),
-                      onPressed: onSkills,
-                      size: 40,
-                      surfaceStyle: GlassSurfaceStyle.solid,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: GlassContainer.card(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  GlassIconButton(
+                    icon: const Icon(CupertinoIcons.square_grid_2x2),
+                    onPressed: onSkills,
+                    size: 40,
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                  ),
+                  const SizedBox(width: 4),
+                  GlassIconButton(
+                    icon: const Icon(CupertinoIcons.mic),
+                    onPressed: onVoice,
+                    size: 40,
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: GlassTextField(
+                      controller: controller,
+                      placeholder: '说点什么…',
+                      minLines: 1,
+                      maxLines: 4,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => onSend(),
                     ),
-                    const SizedBox(width: 4),
-                    GlassIconButton(
-                      icon: const Icon(CupertinoIcons.mic),
-                      onPressed: onVoice,
-                      size: 40,
-                      surfaceStyle: GlassSurfaceStyle.solid,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: GlassTextField(
-                        controller: controller,
-                        placeholder: '交代一件事，管家会自己拆解…',
-                        minLines: 1,
-                        maxLines: 4,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => onSend(),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    GlassIconButton(
-                      icon: Icon(busy
-                          ? CupertinoIcons.hourglass
-                          : CupertinoIcons.arrow_up),
-                      onPressed: busy ? () {} : onSend,
-                      size: 44,
-                      style: GlassButtonStyle.prominent,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  GlassIconButton(
+                    icon: Icon(busy
+                        ? CupertinoIcons.hourglass
+                        : CupertinoIcons.arrow_up),
+                    onPressed: busy ? () {} : onSend,
+                    size: 44,
+                    style: GlassButtonStyle.prominent,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

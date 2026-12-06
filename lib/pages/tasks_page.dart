@@ -22,7 +22,7 @@ class TasksPage extends StatelessWidget {
         .toList();
     final done = tasks.where((t) => t.status == TaskStatus.done).toList();
 
-    return GlassScaffold(
+    return GlassShell(
       appBar: GlassAppBar(
         title: const Text('任务与提醒'),
         actions: [
@@ -35,11 +35,8 @@ class TasksPage extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+      body: ListView(
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
           children: [
             const _SummaryRow(),
             const SizedBox(height: AppSpacing.xl),
@@ -63,7 +60,6 @@ class TasksPage extends StatelessWidget {
             ],
           ],
         ),
-      ),
     );
   }
 }

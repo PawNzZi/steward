@@ -16,7 +16,7 @@ class SmsRulesPage extends StatelessWidget {
     return StoreScope(
       builder: (context) {
         final store = context.sms;
-        return GlassScaffold(
+        return GlassShell(
           appBar: GlassAppBar(
             title: const Text('拦截规则'),
             actions: [
@@ -26,11 +26,8 @@ class SmsRulesPage extends StatelessWidget {
               ),
             ],
           ),
-          body: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+          body: ListView(
+              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.md),
@@ -62,7 +59,6 @@ class SmsRulesPage extends StatelessWidget {
                 ),
               ],
             ),
-          ),
         );
       },
     );

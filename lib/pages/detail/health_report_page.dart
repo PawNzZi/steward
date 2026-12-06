@@ -15,7 +15,7 @@ class HealthReportPage extends StatelessWidget {
     final health = MockData.health();
     final stepRatio = (health.steps / health.stepsGoal).clamp(0.0, 1.0);
 
-    return GlassScaffold(
+    return GlassShell(
       appBar: GlassAppBar(
         title: const Text('健康周报'),
         actions: [
@@ -28,11 +28,8 @@ class HealthReportPage extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+      body: ListView(
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
           children: [
             ContentCard(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -139,7 +136,6 @@ class HealthReportPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

@@ -22,11 +22,22 @@ class GlassShell extends StatelessWidget {
     required this.body,
     this.appBar,
     this.bottomBar,
+    this.overlays = const [],
+    this.bottomInset = 0,
+    this.resizeToAvoidBottomInset,
   });
 
   final Widget body;
   final PreferredSizeWidget? appBar;
   final Widget? bottomBar;
+
+  /// 浮在 body 之上的控件（如输入框）。
+  final List<Widget> overlays;
+
+  /// 悬浮控件需要让出的底部高度（标签栏 + 安全区）。
+  final double bottomInset;
+
+  final bool? resizeToAvoidBottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -34,12 +45,31 @@ class GlassShell extends StatelessWidget {
       background: GlassWallpaper(),
       statusBarStyle: GlassStatusBarStyle.auto,
       extendBody: true,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: appBar,
       bottomBar: bottomBar,
       body: body,
+      bodyOverlays: overlays.isEmpty
+          ? null
+          : [
+              for (final o in overlays)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: bottomInset,
+                  child: o,
+                ),
+            ],
     );
   }
 }
+
+/// 内容区和页面顶栏/状态栏之间的固定间距。
+///
+/// 注意：GlassScaffold 在 `extendBody: true` 时把 body 铺满全屏，
+/// 顶栏之外的内容必须自己让出 `MediaQuery.padding.top`，否则会被状态栏盖住。
+double topSafeInset(BuildContext context, {double extra = 0}) =>
+    MediaQuery.paddingOf(context).top + extra;
 
 /// 壁纸底：玻璃只有采样到有内容的东西才有质感。
 class GlassWallpaper extends StatelessWidget {
@@ -331,11 +361,18 @@ Widget glassPrimaryButton({
 }
 
 /// 原生液体玻璃开关（`UISwitch`）。
+///
+/// 原生视图按系统字体渲染，会比 Flutter 文字大一圈；这里包一层
+/// `MediaQuery`（textScaler 固定 1.0、无粗体加重），让开关不被系统字号放大。
 Widget glassSwitch({
   required bool value,
   required ValueChanged<bool> onChanged,
 }) =>
-    GlassSwitch(value: value, onChanged: onChanged);
+    MediaQuery.withClampedTextScaling(
+      minScaleFactor: 1.0,
+      maxScaleFactor: 1.0,
+      child: GlassSwitch(value: value, onChanged: onChanged),
+    );
 
 /// 原生弹层。
 Future<void> showGlassSheet(

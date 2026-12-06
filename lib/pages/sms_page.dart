@@ -19,7 +19,7 @@ class SmsPage extends StatelessWidget {
         final ruleCount = store.rules.length;
         final recordCount = store.records.length;
 
-        return GlassScaffold(
+        return GlassShell(
           appBar: GlassAppBar(
             title: const Text('短信拦截'),
             actions: [
@@ -29,11 +29,8 @@ class SmsPage extends StatelessWidget {
               ),
             ],
           ),
-          body: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+          body: ListView(
+              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
               children: [
                 _StatBanner(total: recordCount, blocked: store.blockedCount),
                 const SizedBox(height: AppSpacing.xl),
@@ -118,7 +115,6 @@ class SmsPage extends StatelessWidget {
                 ),
               ],
             ),
-          ),
         );
       },
     );

@@ -22,7 +22,7 @@ class ModelManagerPage extends StatelessWidget {
             .where((m) => m.status == ModelStatus.notDownloaded)
             .toList();
 
-        return GlassScaffold(
+        return GlassShell(
           appBar: GlassAppBar(
             title: const Text('模型管理'),
             actions: [
@@ -32,11 +32,8 @@ class ModelManagerPage extends StatelessWidget {
               ),
             ],
           ),
-          body: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+          body: ListView(
+              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
               children: [
                 _ActiveModelCard(model: store.active),
                 const SizedBox(height: AppSpacing.xl),
@@ -81,7 +78,6 @@ class ModelManagerPage extends StatelessWidget {
                 const _StorageHint(),
               ],
             ),
-          ),
         );
       },
     );

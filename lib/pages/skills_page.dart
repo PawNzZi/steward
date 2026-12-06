@@ -17,7 +17,7 @@ class SkillsPage extends StatelessWidget {
       builder: (context) {
         final store = context.skills;
         final skills = store.skills;
-        return GlassScaffold(
+        return GlassShell(
           appBar: GlassAppBar(
             title: const Text('技能库'),
             actions: [
@@ -27,11 +27,8 @@ class SkillsPage extends StatelessWidget {
               ),
             ],
           ),
-          body: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+          body: ListView(
+              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
               children: [
                 GlassContainer.card(
                   padding: const EdgeInsets.all(AppSpacing.lg),
@@ -81,7 +78,6 @@ class SkillsPage extends StatelessWidget {
                 ),
               ],
             ),
-          ),
         );
       },
     );

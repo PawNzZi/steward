@@ -23,7 +23,7 @@ class _McpServersPageState extends State<McpServersPage> {
     final connected = _servers.where((s) => s.connected).length;
     final tools = _servers.fold<int>(0, (a, s) => a + s.toolCount);
 
-    return GlassScaffold(
+    return GlassShell(
       appBar: GlassAppBar(
         title: const Text('MCP 服务器'),
         actions: [
@@ -33,11 +33,8 @@ class _McpServersPageState extends State<McpServersPage> {
           ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
+      body: ListView(
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
           children: [
             Row(
               children: [
@@ -106,7 +103,6 @@ class _McpServersPageState extends State<McpServersPage> {
             ),
           ],
         ),
-      ),
     );
   }
 
