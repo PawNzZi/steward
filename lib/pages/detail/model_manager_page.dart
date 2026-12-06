@@ -191,14 +191,15 @@ class _ActiveModelCard extends StatelessWidget {
           Text('${model.quant} · ${formatSize(model.sizeMb)}',
               style: AppText.caption(context)),
           const SizedBox(height: AppSpacing.md),
-          Row(
+          // 三个指标用 Wrap 排：窄屏 / 大字号下自动换行，不会撑破卡片。
+          Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.xs,
             children: [
               _metric(context, CupertinoIcons.bolt,
                   '${model.tokensPerSec ?? '—'} tok/s'),
-              const SizedBox(width: AppSpacing.lg),
               _metric(context, CupertinoIcons.device_phone_portrait,
                   '${model.memoryMb ?? '—'} MB'),
-              const SizedBox(width: AppSpacing.lg),
               _metric(context, CupertinoIcons.square_stack_3d_up,
                   '${model.contextLength ?? '—'} ctx'),
             ],

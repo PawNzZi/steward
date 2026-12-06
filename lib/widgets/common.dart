@@ -92,6 +92,7 @@ class TabShell extends StatelessWidget {
     this.bottomBar,
     this.overlays = const [],
     this.bottomInset = 0,
+    this.extendBody = true,
   });
 
   final Widget body;
@@ -104,12 +105,21 @@ class TabShell extends StatelessWidget {
   /// 悬浮控件需要让出的底部高度（标签栏 + 安全区）。
   final double bottomInset;
 
+  /// 是否让 body 铺满全屏、从顶栏/标签栏下方穿过。
+  ///
+  /// `GlassScaffold` 的默认值是 `true`，此时 body 是一个
+  /// `Positioned.fill`，**不会**自动给顶栏让位 —— 页面必须自己在滚动视图
+  /// 的 padding 里加上「状态栏 + 顶栏高度」。页面 body 不自带这种补偿时
+  /// （例如整块 Column / 表单 / 聊天布局），必须传 `false`，让 scaffold
+  /// 把 body 精确摆在顶栏下沿和标签栏上沿之间。
+  final bool extendBody;
+
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
       background: GlassWallpaper(),
       statusBarStyle: GlassStatusBarStyle.auto,
-      extendBody: true,
+      extendBody: extendBody,
       appBar: appBar,
       bottomBar: bottomBar,
       body: body,
@@ -128,15 +138,20 @@ class TabShell extends StatelessWidget {
   }
 }
 
-/// 内容区和页面顶栏/状态栏之间的固定间距。
+/// body 需要自己让出的顶部高度（状态栏）。
 ///
-/// 注意：`GlassScaffold(extendBody: true)` 会把 body 铺满全屏，
-/// body 之外的内容必须自己让出 `MediaQuery.padding.top`，否则会被状态栏盖住。
-/// [CupertinoPageScaffold] 则不需要。
+/// 仅在 `GlassScaffold(extendBody: true)` 且页面没有顶栏、body 直接铺到屏幕
+/// 顶端时才需要它（body 是一个 `Positioned.fill`，状态栏会盖住内容）。
+/// 有顶栏的页面请用 `extendBody: false`，scaffold 会自动把 body 摆到顶栏
+/// 下沿；[CupertinoPageScaffold] 同理不需要。
 double topSafeInset(BuildContext context, {double extra = 0}) =>
     MediaQuery.paddingOf(context).top + extra;
 
-/// 二级页列表的通用内边距（Cupertino 页面已让出顶栏，这里只需要留白）。
+/// 二级页列表的通用内边距。
+///
+/// `CupertinoPageScaffold` 已经为顶栏让出了高度（opaque 顶栏会直接下移
+/// body），所以这里只需要常规留白；底部留出安全区，避免最后一行被
+/// 悬浮标签栏/home indicator 压住。
 EdgeInsets pageInsets(BuildContext context) => EdgeInsets.fromLTRB(
       AppSpacing.lg,
       AppSpacing.md,

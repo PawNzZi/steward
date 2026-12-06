@@ -320,8 +320,8 @@ jobs:
         if: steps.detect.outputs.type == 'flutter'
         run: flutter pub get
 
-      # 一律 Release：Debug 构建会带上 Flutter 的调试绘制（文本基线黄线等），
-      # 而且性能差，装到真机上看不出真实效果。
+      # 一律 Release：真机上看到的才是真实效果；Debug 构建性能差，
+      # 且会带上 Flutter 的调试绘制。
       - name: Build Flutter iOS
         if: steps.detect.outputs.type == 'flutter'
         run: |

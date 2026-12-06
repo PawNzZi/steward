@@ -116,8 +116,16 @@ class _RecordCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(record.sender,
-                    style: AppText.label(context).copyWith(fontSize: 13)),
+                // 发件人可能很长（106 号段 / 境外号码），必须让它先收缩，
+                // 否则整行会把分类标签和时间戳挤出屏幕。
+                Flexible(
+                  child: Text(
+                    record.sender,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.label(context).copyWith(fontSize: 13),
+                  ),
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 StatusPill(record.action, color: color),
                 if (record.category != null) ...[

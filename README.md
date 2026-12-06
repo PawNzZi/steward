@@ -1,17 +1,40 @@
 # steward
 
-A new Flutter project.
+Steward —— 本地大模型管家：执行、提醒与短信过滤（Flutter，iOS 26 Liquid Glass）。
 
-## Getting Started
+## 运行与验证
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter analyze
+flutter test                  # 布局 / 二级页 / 文本样式的回归测试
+flutter build ios --release   # 真机构建，见 IOS_BUILD.md
+```
 
-A few resources to get you started if this is your first Flutter project:
+`tool/preview/main.dart` 是**只用于调试、不参与打包**的预览入口：把单个页面
+单独渲染出来，方便没有真机时核对布局。
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter build web -t tool/preview/main.dart --release -o build/preview
+# 打开 ?mode=tab:0..4
+#      ?mode=push:rules|records|models|mcp|convs|health
+#      ?mode=nomaterial   （复现「文本下面两条黄线」）
+#      &theme=minimal     （关掉玻璃着色器）
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 几条容易踩的约定
+
+- **数据层必须建在 `MaterialApp` 之上**（`main.dart` 里的 `_StewardAppState`）。
+  `AppState` 是 InheritedWidget；如果建在 `AppShell` 里，`Navigator.push`
+  出来的二级页不在它的子树里，`context.models` / `context.sms` 会抛异常，
+  release 下整页变成灰色（ErrorWidget）。
+- **`GlassScaffold(extendBody: true)` 不会给顶栏留位置**：body 是
+  `Positioned.fill`，页面要自己在滚动视图的 padding 里加上「状态栏 + 顶栏高度」。
+  body 不是滚动视图时（Column / 表单 / 聊天页）应改用 `extendBody: false`，
+  让 scaffold 把 body 摆在顶栏下沿。
+- **`Text` 必须在 `Material` 之下**。否则会继承 `MaterialApp` 的兜底样式
+  `_errorTextStyle`（红字 + 黄色双下划线），看起来就是「文字底部两条黄线」。
+  `TabShell`（`GlassScaffold`）不是 Material，所以根节点补了一层透明 `Material`。
+- 五个 Tab 页各有一条 `CupertinoNavigationBar`，Hero 用的是同一个默认 tag，
+  而 `IndexedStack` 会把五个页面同时挂在同一棵子树里；只让当前 Tab 参与 Hero，
+  否则 push 二级页时会报 "multiple heroes share the same tag"。

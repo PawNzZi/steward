@@ -35,13 +35,7 @@ class AppState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _AppStateScope(
-      state: this,
-      child: _StoreRebuild(
-        listenable: Listenable.merge([conversations, models, skills, sms]),
-        child: child,
-      ),
-    );
+    return _AppStateScope(state: this, child: child);
   }
 }
 
@@ -52,21 +46,6 @@ class _AppStateScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_AppStateScope oldWidget) => state != oldWidget.state;
-}
-
-class _StoreRebuild extends StatefulWidget {
-  const _StoreRebuild({required this.listenable, required this.child});
-
-  final Listenable listenable;
-  final Widget child;
-
-  @override
-  State<_StoreRebuild> createState() => _StoreRebuildState();
-}
-
-class _StoreRebuildState extends State<_StoreRebuild> {
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 extension AppStateX on BuildContext {

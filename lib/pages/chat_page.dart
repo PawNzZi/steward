@@ -95,6 +95,10 @@ class _ChatPageState extends State<ChatPage> {
         final empty = conv.messages.isEmpty;
 
         return TabShell(
+          // 页面自己带顶栏，body 是 Column（不是「自带顶部 padding 的滚动
+          // 视图」），所以要让 scaffold 把 body 摆在顶栏下沿：extendBody:false。
+          // 用默认的 extendBody:true 时 body 会铺满全屏、顶栏被内容压住。
+          extendBody: false,
           appBar: GlassAppBar(
             title: const Text('Steward'),
             actions: [
@@ -111,8 +115,8 @@ class _ChatPageState extends State<ChatPage> {
           body: Column(
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(AppSpacing.lg,
-                    topSafeInset(context, extra: AppSpacing.xs), AppSpacing.lg, AppSpacing.sm),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg,
+                    AppSpacing.xs, AppSpacing.lg, AppSpacing.sm),
                 child: ModelStatusBar(
                   status: MockData.runtime(),
                   onTap: () => _showRuntimeSheet(context),
