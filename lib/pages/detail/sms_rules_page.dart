@@ -17,17 +17,15 @@ class SmsRulesPage extends StatelessWidget {
       builder: (context) {
         final store = context.sms;
         return GlassShell(
-          appBar: GlassAppBar(
-            title: const Text('拦截规则'),
-            actions: [
+          title: '拦截规则',
+          actions: [
               GlassIconButton(
                 icon: const Icon(CupertinoIcons.add),
                 onPressed: () => _showAdd(context),
               ),
             ],
-          ),
           body: ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+              padding: pageInsets(context),
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.md),

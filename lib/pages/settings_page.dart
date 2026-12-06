@@ -25,9 +25,9 @@ class SettingsPage extends StatelessWidget {
         final active = models.active;
 
         return GlassShell(
-          appBar: const GlassAppBar(title: Text('设置')),
+          title: '设置',
           body: ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+              padding: pageInsets(context),
               children: [
                 const SectionTitle(title: '核心配置'),
                 _NavCard(

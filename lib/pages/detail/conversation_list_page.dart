@@ -20,9 +20,8 @@ class ConversationListPage extends StatelessWidget {
         final items = store.items;
 
         return GlassShell(
-          appBar: GlassAppBar(
-            title: const Text('对话记录'),
-            actions: [
+          title: '对话记录',
+          actions: [
               GlassIconButton(
                 icon: const Icon(CupertinoIcons.square_pencil),
                 onPressed: () {
@@ -31,10 +30,8 @@ class ConversationListPage extends StatelessWidget {
                 },
               ),
             ],
-          ),
           body: ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg,
-                  topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, 32),
+              padding: pageInsets(context),
               children: [
                 Padding(
                   padding: const EdgeInsets.only(

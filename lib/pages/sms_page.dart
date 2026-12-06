@@ -20,17 +20,15 @@ class SmsPage extends StatelessWidget {
         final recordCount = store.records.length;
 
         return GlassShell(
-          appBar: GlassAppBar(
-            title: const Text('短信拦截'),
-            actions: [
+          title: '短信拦截',
+          actions: [
               GlassIconButton(
                 icon: const Icon(CupertinoIcons.question_circle),
                 onPressed: () => _showSetup(context),
               ),
             ],
-          ),
           body: ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+              padding: pageInsets(context),
               children: [
                 _StatBanner(total: recordCount, blocked: store.blockedCount),
                 const SizedBox(height: AppSpacing.xl),

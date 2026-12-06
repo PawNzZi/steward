@@ -19,18 +19,16 @@ class SmsRecordsPage extends StatelessWidget {
         final store = context.sms;
         final records = store.records;
         return GlassShell(
-          appBar: GlassAppBar(
-            title: const Text('拦截记录'),
-            actions: [
+          title: '拦截记录',
+          actions: [
               if (records.isNotEmpty)
                 GlassIconButton(
                   icon: const Icon(CupertinoIcons.delete),
                   onPressed: () => _confirmClear(context, store.clearRecords),
                 ),
             ],
-          ),
           body: ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+              padding: pageInsets(context),
               children: [
                 ContentCard(
                   child: Column(

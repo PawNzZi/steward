@@ -18,17 +18,15 @@ class SkillsPage extends StatelessWidget {
         final store = context.skills;
         final skills = store.skills;
         return GlassShell(
-          appBar: GlassAppBar(
-            title: const Text('技能库'),
-            actions: [
+          title: '技能库',
+          actions: [
               GlassIconButton(
                 icon: const Icon(CupertinoIcons.tray_arrow_down),
                 onPressed: () => _showImport(context),
               ),
             ],
-          ),
           body: ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+              padding: pageInsets(context),
               children: [
                 GlassContainer.card(
                   padding: const EdgeInsets.all(AppSpacing.lg),

@@ -16,15 +16,82 @@ import 'format_utils.dart';
 
 // ─────────────────────────────── 导航外壳 ───────────────────────────────
 
+/// 页面骨架。
+///
+/// 二级页统一走 `CupertinoPageScaffold`：它是 iOS 原生导航结构，
+/// 自动处理返回按钮、左右滑动返回，并且**顶栏不透明时 body 自动让出高度**，
+/// 不会出现「内容被顶栏吃掉 / 整页空白」的问题。
+///
+/// 根页面（带标签栏的五个 Tab）用 [TabShell]，它保留液态玻璃标签栏。
 class GlassShell extends StatelessWidget {
   const GlassShell({
+    super.key,
+    required this.body,
+    this.title,
+    this.actions = const [],
+    this.trailing,
+    this.bgColor,
+  });
+
+  /// 页面标题。为 null 时不显示顶栏。
+  final String? title;
+
+  /// 顶栏右侧按钮。
+  final List<Widget> actions;
+
+  /// 直接替换右侧区域（优先级高于 [actions]）。
+  final Widget? trailing;
+
+  final Widget body;
+
+  /// 页面背景色，默认取主题的 surface。
+  final Color? bgColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = bgColor ??
+        (dark ? AppColors.surfaceDark : AppColors.surfaceLight);
+
+    final trailingWidget = trailing ??
+        (actions.isEmpty
+            ? null
+            : Row(mainAxisSize: MainAxisSize.min, children: actions));
+
+    return CupertinoPageScaffold(
+      backgroundColor: bg,
+      navigationBar: title == null
+          ? null
+          : CupertinoNavigationBar(
+              backgroundColor: bg,
+              brightness: dark ? Brightness.dark : Brightness.light,
+              border: dark
+                  ? const Border(bottom: BorderSide(color: Color(0xFF2C2C2E)))
+                  : const Border(
+                      bottom: BorderSide(color: Color(0xFFE5E5EA))),
+              middle: Text(
+                title!,
+                style: AppText.subtitle(context).copyWith(fontSize: 17),
+              ),
+              trailing: trailingWidget,
+            ),
+      child: Material(
+        color: bg,
+        child: body,
+      ),
+    );
+  }
+}
+
+/// 根页面骨架：保留 iOS 26 液态玻璃标签栏和玻璃顶栏。
+class TabShell extends StatelessWidget {
+  const TabShell({
     super.key,
     required this.body,
     this.appBar,
     this.bottomBar,
     this.overlays = const [],
     this.bottomInset = 0,
-    this.resizeToAvoidBottomInset,
   });
 
   final Widget body;
@@ -37,15 +104,12 @@ class GlassShell extends StatelessWidget {
   /// 悬浮控件需要让出的底部高度（标签栏 + 安全区）。
   final double bottomInset;
 
-  final bool? resizeToAvoidBottomInset;
-
   @override
   Widget build(BuildContext context) {
     return GlassScaffold(
       background: GlassWallpaper(),
       statusBarStyle: GlassStatusBarStyle.auto,
       extendBody: true,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: appBar,
       bottomBar: bottomBar,
       body: body,
@@ -66,10 +130,19 @@ class GlassShell extends StatelessWidget {
 
 /// 内容区和页面顶栏/状态栏之间的固定间距。
 ///
-/// 注意：GlassScaffold 在 `extendBody: true` 时把 body 铺满全屏，
-/// 顶栏之外的内容必须自己让出 `MediaQuery.padding.top`，否则会被状态栏盖住。
+/// 注意：`GlassScaffold(extendBody: true)` 会把 body 铺满全屏，
+/// body 之外的内容必须自己让出 `MediaQuery.padding.top`，否则会被状态栏盖住。
+/// [CupertinoPageScaffold] 则不需要。
 double topSafeInset(BuildContext context, {double extra = 0}) =>
     MediaQuery.paddingOf(context).top + extra;
+
+/// 二级页列表的通用内边距（Cupertino 页面已让出顶栏，这里只需要留白）。
+EdgeInsets pageInsets(BuildContext context) => EdgeInsets.fromLTRB(
+      AppSpacing.lg,
+      AppSpacing.md,
+      AppSpacing.lg,
+      AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+    );
 
 /// 壁纸底：玻璃只有采样到有内容的东西才有质感。
 class GlassWallpaper extends StatelessWidget {

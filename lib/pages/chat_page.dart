@@ -94,7 +94,7 @@ class _ChatPageState extends State<ChatPage> {
         final conv = store.current;
         final empty = conv.messages.isEmpty;
 
-        return GlassShell(
+        return TabShell(
           appBar: GlassAppBar(
             title: const Text('Steward'),
             actions: [

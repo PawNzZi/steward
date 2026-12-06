@@ -49,7 +49,7 @@ class _AppShellState extends State<AppShell> {
       models: _models,
       skills: _skills,
       sms: _sms,
-      child: GlassShell(
+      child: TabShell(
         // 原生 UITabBarController：iOS 26 上由 UIKit 绘制玻璃，零额外 Dart 绘制开销。
         bottomBar: GlassTabBar.bottom(
           selectedIndex: _index,

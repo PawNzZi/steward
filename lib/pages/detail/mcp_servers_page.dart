@@ -24,17 +24,15 @@ class _McpServersPageState extends State<McpServersPage> {
     final tools = _servers.fold<int>(0, (a, s) => a + s.toolCount);
 
     return GlassShell(
-      appBar: GlassAppBar(
-        title: const Text('MCP 服务器'),
-        actions: [
+          title: 'MCP 服务器',
+          actions: [
           GlassIconButton(
             icon: const Icon(CupertinoIcons.add),
             onPressed: () => _showAdd(),
           ),
         ],
-      ),
       body: ListView(
-          padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+          padding: pageInsets(context),
           children: [
             Row(
               children: [

@@ -23,17 +23,15 @@ class ModelManagerPage extends StatelessWidget {
             .toList();
 
         return GlassShell(
-          appBar: GlassAppBar(
-            title: const Text('模型管理'),
-            actions: [
+          title: '模型管理',
+          actions: [
               GlassIconButton(
                 icon: const Icon(CupertinoIcons.link),
                 onPressed: () => _showImport(context),
               ),
             ],
-          ),
           body: ListView(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+              padding: pageInsets(context),
               children: [
                 _ActiveModelCard(model: store.active),
                 const SizedBox(height: AppSpacing.xl),

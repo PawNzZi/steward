@@ -320,18 +320,13 @@ jobs:
         if: steps.detect.outputs.type == 'flutter'
         run: flutter pub get
 
+      # 一律 Release：Debug 构建会带上 Flutter 的调试绘制（文本基线黄线等），
+      # 而且性能差，装到真机上看不出真实效果。
       - name: Build Flutter iOS
         if: steps.detect.outputs.type == 'flutter'
-        env:
-          IOS_PATH: ${{ steps.params.outputs.ios_path }}
-          CONFIGURATION: ${{ steps.params.outputs.configuration }}
         run: |
           set -e
-          if [ "$CONFIGURATION" = "Debug" ]; then
-            flutter build ios --debug --no-codesign
-          else
-            flutter build ios --release --no-codesign
-          fi
+          flutter build ios --release --no-codesign
 
       # Flutter outputs to build/ios/iphoneos/
       - name: Package unsigned IPA

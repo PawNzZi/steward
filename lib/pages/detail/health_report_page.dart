@@ -16,9 +16,8 @@ class HealthReportPage extends StatelessWidget {
     final stepRatio = (health.steps / health.stepsGoal).clamp(0.0, 1.0);
 
     return GlassShell(
-      appBar: GlassAppBar(
-        title: const Text('健康周报'),
-        actions: [
+          title: '健康周报',
+          actions: [
           GlassIconButton(
             icon: const Icon(CupertinoIcons.refresh),
             onPressed: () => GlassToast.show(
@@ -27,9 +26,8 @@ class HealthReportPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
       body: ListView(
-          padding: EdgeInsets.fromLTRB(AppSpacing.lg, topSafeInset(context, extra: AppSpacing.sm), AppSpacing.lg, AppSpacing.xxl),
+          padding: pageInsets(context),
           children: [
             ContentCard(
               padding: const EdgeInsets.all(AppSpacing.md),
