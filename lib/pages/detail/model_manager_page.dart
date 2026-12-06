@@ -17,10 +17,10 @@ class ModelManagerPage extends StatelessWidget {
     return StoreScope(
       builder: (context) {
         final store = context.models;
+        // 「已下载」只放真正下完的；未下载 / 下载中 / 暂停的都留在模型库里，
+        // 这样点「下载」后进度条就在原地出现，不会突然跳到另一个区块。
         final downloaded = store.downloaded;
-        final library = store.models
-            .where((m) => m.status == ModelStatus.notDownloaded)
-            .toList();
+        final library = store.pending;
 
         return GlassShell(
           title: '模型管理',
@@ -50,12 +50,8 @@ class ModelManagerPage extends StatelessWidget {
                         model: m,
                         active: m.id == store.activeId,
                         onAction: () => _handlePrimary(context, m),
-                        onDelete: m.status == ModelStatus.ready
-                            ? () => _confirmDelete(context, m)
-                            : null,
-                        onSelect: m.status == ModelStatus.ready
-                            ? () => store.select(m.id)
-                            : null,
+                        onDelete: () => _confirmDelete(context, m),
+                        onSelect: () => store.select(m.id),
                       )),
                 const SizedBox(height: AppSpacing.xl),
                 const SectionTitle(title: '模型库 · 从 HuggingFace 下载'),
@@ -69,8 +65,10 @@ class ModelManagerPage extends StatelessWidget {
                 ...library.map((m) => _ModelTile(
                       model: m,
                       active: false,
-                      showOnlyDownload: true,
-                      onAction: () => store.download(m.id),
+                      onAction: () => _handlePrimary(context, m),
+                      onCancel: m.status == ModelStatus.notDownloaded
+                          ? null
+                          : () => store.remove(m.id),
                     )),
                 const SizedBox(height: AppSpacing.lg),
                 const _StorageHint(),
@@ -225,7 +223,7 @@ class _ModelTile extends StatelessWidget {
     required this.onAction,
     this.onDelete,
     this.onSelect,
-    this.showOnlyDownload = false,
+    this.onCancel,
   });
 
   final LocalModel model;
@@ -233,7 +231,9 @@ class _ModelTile extends StatelessWidget {
   final VoidCallback onAction;
   final VoidCallback? onDelete;
   final VoidCallback? onSelect;
-  final bool showOnlyDownload;
+
+  /// 取消下载（回到「未下载」）。
+  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -261,13 +261,14 @@ class _ModelTile extends StatelessWidget {
                 if (active)
                   StatusPill('使用中',
                       color: AppText.accentOf(context)),
-                GlassIconButton(
-                  icon: Icon(showOnlyDownload
-                      ? CupertinoIcons.tray_arrow_down
-                      : CupertinoIcons.ellipsis),
-                  size: 34,
-                  onPressed: onDelete ?? onAction,
-                ),
+                // 只给「已下载」的行留管理按钮；模型库里的行没有次级操作，
+                // 多一个图标只会误导（原来这个图标在下载中其实是「暂停」）。
+                if (onDelete != null)
+                  GlassIconButton(
+                    icon: const Icon(CupertinoIcons.ellipsis),
+                    size: 34,
+                    onPressed: onDelete,
+                  ),
               ],
             ),
             Padding(
@@ -311,25 +312,24 @@ class _ModelTile extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Text(
-                          '${(m.progress * 100).toStringAsFixed(0)}% · '
-                          '${formatSize((m.sizeMb * m.progress).round())} / ${formatSize(m.sizeMb)}',
-                          style: AppText.caption(context),
-                        ),
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: onAction,
+                        Expanded(
                           child: Text(
-                            paused ? '继续' : '暂停',
-                            style: AppText.caption(context).copyWith(
-                              color: AppText.accentOf(context),
-                              fontWeight: FontWeight.w600,
-                            ),
+                            '${(m.progress * 100).toStringAsFixed(0)}% · '
+                            '${formatSize((m.sizeMb * m.progress).round())} / ${formatSize(m.sizeMb)}',
+                            style: AppText.caption(context),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        _TileAction(
+                          label: paused ? '继续' : '暂停',
+                          onTap: onAction,
+                        ),
+                        if (onCancel != null)
+                          _TileAction(label: '取消', onTap: onCancel!),
                       ],
                     ),
-                  ] else if (showOnlyDownload) ...[
+                  ] else if (m.status == ModelStatus.notDownloaded) ...[
                     const SizedBox(height: AppSpacing.md),
                     GlassButton.custom(
                       surfaceStyle: GlassSurfaceStyle.solid,
@@ -358,6 +358,33 @@ class _ModelTile extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TileAction extends StatelessWidget {
+  const _TileAction({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        // 12px 文字直接点太小，补足热区到 44pt 左右。
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+        child: Text(
+          label,
+          style: AppText.caption(context).copyWith(
+            color: AppText.accentOf(context),
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

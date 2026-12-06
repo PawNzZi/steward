@@ -18,10 +18,16 @@ class ModelStore extends ChangeNotifier {
   LocalModel get active =>
       _models.firstWhere((m) => m.id == _activeId, orElse: () => _models.first);
 
-  List<LocalModel> get downloaded => _models
-      .where((m) =>
-          m.status == ModelStatus.ready || m.status == ModelStatus.downloading)
-      .toList();
+  /// 已经下载完成、可以直接加载的模型。
+  List<LocalModel> get downloaded =>
+      _models.where((m) => m.status == ModelStatus.ready).toList();
+
+  /// 还没准备好的模型：未下载 / 下载中 / 暂停 / 出错，模型库列表用这个。
+  ///
+  /// 下载中和暂停的模型必须留在原列表里，否则点一下「下载」卡片就跳到上面
+  /// 的「已下载」，暂停后更是两边都不属于、直接从界面上消失。
+  List<LocalModel> get pending =>
+      _models.where((m) => m.status != ModelStatus.ready).toList();
 
   LocalModel? byId(String id) {
     for (final m in _models) {
@@ -45,7 +51,11 @@ class ModelStore extends ChangeNotifier {
   }
 
   /// 开始（或继续）下载并模拟进度推进。
+  ///
+  /// 已经在下载中的模型再次触发会被忽略，避免点两下跑出两个进度循环。
   Future<void> download(String id) async {
+    final current = byId(id);
+    if (current == null || current.status == ModelStatus.downloading) return;
     _update(id, (m) => m.copyWith(status: ModelStatus.downloading));
     while (true) {
       await Future<void>.delayed(const Duration(milliseconds: 220));
