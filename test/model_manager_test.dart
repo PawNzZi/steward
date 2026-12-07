@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'package:steward/main.dart';
+import 'package:steward/data/mock_data.dart';
 import 'package:steward/models/domain.dart';
 import 'package:steward/pages/detail/model_manager_page.dart';
 import 'package:steward/services/model_downloader.dart';
@@ -209,5 +210,21 @@ void main() {
     await store.remove('b');
     expect(store.byId('b')!.status, ModelStatus.notDownloaded);
     expect(store.byId('b')!.progress, 0);
+  });
+
+  test('下载完成后，当前模型若没有文件则切到刚下完的', () async {
+    final storage = MemoryModelStorage();
+    final store = ModelStore(
+      MockData.models(),
+      downloader: FakeModelDownloader(chunkDelay: const Duration(milliseconds: 1)),
+      storage: storage,
+    );
+    // 种子数据把 lm1 标成 ready，但磁盘上没有文件。
+    expect(store.active.id, 'lm1');
+
+    await store.download('lm4');
+
+    expect(store.byId('lm4')!.status, ModelStatus.ready);
+    expect(store.active.id, 'lm4');
   });
 }

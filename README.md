@@ -30,7 +30,12 @@ flutter build web -t tool/preview/main.dart --release -o build/preview
   文件落在 `lib/services/model_storage.dart` 指向的沙盒目录
   （iOS 为 `$HOME/Documents/Models`）。模型元数据里的仓库 / 文件名 / 体积 /
   sha256 都是 HF 上的真实文件。
-- [ ] 本地推理（llama.cpp FFI）
+- [x] **本地推理（llama.cpp）**：`lib/services/llm_engine.dart` 用
+  `llama_cpp_flutter` 的 iOS/macOS 原生 xcframework（Metal）。加载时读 GGUF 头
+  识别对话模板（Qwen / Llama3 / Gemma / ChatML），按模板渲染 prompt 与 stop
+  序列；对话页流式追加 token，可中途停止；没有可用模型或推理失败都会给出可读
+  提示。iOS 部署目标因此提到 **16.4**，并通过 `ios/Podfile` 走 CocoaPods
+  （其余插件仍是 SPM）。
 - [ ] MCP 客户端（Streamable HTTP）
 - [ ] 短信过滤扩展（iOS 原生 Extension）
 

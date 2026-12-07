@@ -82,7 +82,8 @@ class _ChatPageState extends State<ChatPage> {
               .path,
           messages: turns,
           systemPrompt: _systemPrompt,
-          contextSize: model.contextLength ?? 4096,
+          // 上下文别开太大：4B 模型 8k 上下文的 KV cache 在手机上很容易 OOM。
+          contextSize: (model.contextLength ?? 4096).clamp(1024, 4096),
           maxTokens: 512,
         ),
       );

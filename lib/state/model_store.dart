@@ -122,6 +122,9 @@ class ModelStore extends ChangeNotifier {
             sizeMb: sizeMb > 0 ? sizeMb : m.sizeMb,
             errorMessage: '',
           ));
+      // 刚下完的模型如果比「当前使用」更实在，就切过去：
+      // 种子数据里的 ready 模型在真机上并没有文件，不切会导致刚下完却用不了。
+      await _promoteIfActiveMissing(id);
     } on DownloadCanceled {
       // 状态已由 pause / remove 设置，这里什么都不做。
     } on ModelHashMismatch catch (e) {
@@ -148,7 +151,7 @@ class ModelStore extends ChangeNotifier {
     _update(id, (m) => m.copyWith(status: ModelStatus.paused));
   }
 
-  /// 取消下载并删掉残片，回到「未下载」。
+  /// 删除下载的文件与残片，回到「未下载」。
   Future<void> remove(String id) async {
     final model = byId(id);
     if (model == null) return;
@@ -164,14 +167,43 @@ class ModelStore extends ChangeNotifier {
           errorMessage: '',
         ));
     if (_activeId == id) {
-      final fallback = _models
-          .where((m) => m.status == ModelStatus.ready)
-          .map((m) => m.id)
-          .toList();
-      if (fallback.isNotEmpty) {
-        _activeId = fallback.first;
+      await _pickActiveFromDisk();
+    }
+  }
+
+  /// 当前模型只是「标着 ready」、磁盘上并没有文件时，把刚下完的换上去。
+  Future<void> _promoteIfActiveMissing(String downloadedId) async {
+    try {
+      final current = active;
+      final bytes =
+          await _storage.bytesOnDisk(id: current.id, filename: current.filename);
+      if (bytes <= 0 && current.id != downloadedId) {
+        _activeId = downloadedId;
         notifyListeners();
       }
+    } on FileSystemException {
+      // 读不到磁盘就保持现状。
+    }
+  }
+
+  /// 当前模型被删掉后，优先切到「磁盘上真的有文件」的模型。
+  Future<void> _pickActiveFromDisk() async {
+    final ready = _models.where((m) => m.status == ModelStatus.ready).toList();
+    String? withFile;
+    for (final m in ready) {
+      try {
+        if (await _storage.bytesOnDisk(id: m.id, filename: m.filename) > 0) {
+          withFile = m.id;
+          break;
+        }
+      } on FileSystemException {
+        continue;
+      }
+    }
+    final next = withFile ?? (ready.isNotEmpty ? ready.first.id : null);
+    if (next != null && next != _activeId) {
+      _activeId = next;
+      notifyListeners();
     }
   }
 
