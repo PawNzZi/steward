@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -100,21 +101,16 @@ class ModelStore extends ChangeNotifier {
 
     try {
       await _storage.ensureDir();
-      final bytes = await _downloader.download(
-        url: _urlBuilder(model),
-        target: _storage.fileFor(id: model.id, filename: model.filename),
-        cancel: cancel,
-        expectedSha256: model.sha256,
-        onProgress: (received, total) {
-          if (cancel.isCanceled || total <= 0) return;
-          final next = (received / total).clamp(0.0, 1.0);
-          // 进度每变化 1% 才通知一次界面。
-          if (next - job.lastReported >= 0.01 || next >= 1.0) {
-            job.lastReported = next;
-            _update(id, (m) => m.copyWith(progress: next));
-          }
-        },
-      );
+      final bytes = await _downloadWithMirrorFallback(model, cancel, (received,
+          total) {
+        if (cancel.isCanceled || total <= 0) return;
+        final next = (received / total).clamp(0.0, 1.0);
+        // 进度每变化 1% 才通知一次界面。
+        if (next - job.lastReported >= 0.01 || next >= 1.0) {
+          job.lastReported = next;
+          _update(id, (m) => m.copyWith(progress: next));
+        }
+      });
       final sizeMb = bytes ~/ (1024 * 1024);
       _update(id, (m) => m.copyWith(
             status: ModelStatus.ready,
@@ -142,6 +138,56 @@ class ModelStore extends ChangeNotifier {
       _jobs.remove(id);
       notifyListeners();
     }
+  }
+
+  /// 先直连 HuggingFace，网络层失败时回退一次 hf-mirror（国内可用的镜像）。
+  ///
+  /// 只有「连不上 / 超时 / 握手失败 / 5xx」才回退；404、401 这类是文件本身
+  /// 的问题，换镜像也没用，直接报错。`.part` 是共用的，回退后照样续传。
+  Future<int> _downloadWithMirrorFallback(
+    LocalModel model,
+    CancelToken cancel,
+    void Function(int received, int total) onProgress,
+  ) async {
+    final primary = _urlBuilder(model);
+    final target = _storage.fileFor(id: model.id, filename: model.filename);
+    try {
+      return await _downloader.download(
+        url: primary,
+        target: target,
+        cancel: cancel,
+        expectedSha256: model.sha256,
+        onProgress: onProgress,
+      );
+    } catch (e) {
+      final mirror = _mirrorUrl(primary);
+      if (cancel.isCanceled || mirror == primary || !_isNetworkError(e)) {
+        rethrow;
+      }
+      debugPrint('直连失败（$e），改走镜像：$mirror');
+      return _downloader.download(
+        url: mirror,
+        target: target,
+        cancel: cancel,
+        expectedSha256: model.sha256,
+        onProgress: onProgress,
+      );
+    }
+  }
+
+  static String _mirrorUrl(String url) => url
+      .replaceFirst('https://huggingface.co', 'https://hf-mirror.com')
+      .replaceFirst('http://huggingface.co', 'https://hf-mirror.com');
+
+  static bool _isNetworkError(Object error) {
+    if (error is SocketException || error is TimeoutException) return true;
+    if (error is HttpException) {
+      final message = error.message;
+      return !(message.contains('404') ||
+          message.contains('401') ||
+          message.contains('403'));
+    }
+    return false;
   }
 
   /// 暂停：停掉网络，保留 `.part` 供下次续传。

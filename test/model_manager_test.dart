@@ -26,6 +26,12 @@ class FakeModelDownloader implements ModelDownloader {
 
   int calls = 0;
 
+  /// 记录每次请求的地址，用来验证镜像回退。
+  final List<String> urls = [];
+
+  /// 模拟国内直连 HuggingFace 失败。
+  bool failOnHuggingFace = false;
+
   @override
   Future<int> download({
     required String url,
@@ -35,6 +41,10 @@ class FakeModelDownloader implements ModelDownloader {
     String? expectedSha256,
   }) async {
     calls++;
+    urls.add(url);
+    if (failOnHuggingFace && url.contains('huggingface.co')) {
+      throw const SocketException('模拟：直连被重置');
+    }
     var written = 0;
     for (var i = 0; i < chunks; i++) {
       await Future<void>.delayed(chunkDelay);
@@ -159,8 +169,9 @@ void main() {
   });
 
   testWidgets('下载失败：显示原因和「重试」', (tester) async {
+    // 404 不是网络层失败，不该走镜像回退。
     final downloader = FakeModelDownloader(
-      failWith: const SocketException('网络不可用'),
+      failWith: const HttpException('HTTP 404：文件不存在'),
     );
     final store = await openModelManager(
       tester,
@@ -174,7 +185,7 @@ void main() {
     expect(store.byId('lm4')!.status, ModelStatus.error);
     expect(store.byId('lm4')!.errorMessage, isNotEmpty);
     expect(find.text('重试'), findsOneWidget);
-    expect(find.textContaining('网络不可用'), findsWidgets);
+    expect(find.textContaining('404'), findsWidgets);
     expect(downloader.calls, 1);
   });
 
@@ -226,5 +237,23 @@ void main() {
 
     expect(store.byId('lm4')!.status, ModelStatus.ready);
     expect(store.active.id, 'lm4');
+  });
+
+  test('直连 HuggingFace 失败时自动回退 hf-mirror', () async {
+    final downloader = FakeModelDownloader(
+      chunkDelay: const Duration(milliseconds: 1),
+    )..failOnHuggingFace = true;
+    final store = ModelStore(
+      MockData.models(),
+      downloader: downloader,
+      storage: MemoryModelStorage(),
+    );
+
+    await store.download('lm4');
+
+    expect(downloader.urls, hasLength(2));
+    expect(downloader.urls.first, contains('huggingface.co'));
+    expect(downloader.urls.last, contains('hf-mirror.com'));
+    expect(store.byId('lm4')!.status, ModelStatus.ready);
   });
 }
