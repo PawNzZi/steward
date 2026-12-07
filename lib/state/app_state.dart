@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/llm_engine.dart';
 import 'conversation_store.dart';
 import 'model_store.dart';
 import 'skill_store.dart';
@@ -18,6 +19,7 @@ class AppState extends StatelessWidget {
     required this.models,
     required this.skills,
     required this.sms,
+    required this.llm,
     required this.child,
   });
 
@@ -25,6 +27,10 @@ class AppState extends StatelessWidget {
   final ModelStore models;
   final SkillStore skills;
   final SmsStore sms;
+
+  /// 本地推理引擎（默认真 llama.cpp，测试里注入假实现）。
+  final LlmEngine llm;
+
   final Widget child;
 
   static AppState of(BuildContext context) {
@@ -53,6 +59,7 @@ extension AppStateX on BuildContext {
   ModelStore get models => AppState.of(this).models;
   SkillStore get skills => AppState.of(this).skills;
   SmsStore get sms => AppState.of(this).sms;
+  LlmEngine get llm => AppState.of(this).llm;
 }
 
 /// 页面骨架：任一 store 变化即重建。

@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/chat_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/model_status_bar.dart';
+import '../services/llm_engine.dart';
 import 'detail/conversation_list_page.dart';
 
 class ChatPage extends StatefulWidget {
@@ -22,6 +23,10 @@ class _ChatPageState extends State<ChatPage> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scroll = ScrollController();
   bool _busy = false;
+  DateTime _lastAutoScroll = DateTime.fromMillisecondsSinceEpoch(0);
+
+  static const _systemPrompt = '你是 Steward，一个完全在本机运行的私人助理。'
+      '回答简洁、可执行；涉及本机数据的操作要说明做不到的部分，不要编造已经执行过的动作。';
 
   @override
   void dispose() {
@@ -30,48 +35,108 @@ class _ChatPageState extends State<ChatPage> {
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
     final store = context.conversations;
+    final models = context.models;
+    final llm = context.llm;
     final text = _controller.text.trim();
     if (text.isEmpty || _busy) return;
     _controller.clear();
 
     final convId = store.currentId;
+    final now = DateTime.now();
     store.appendMessage(
       convId,
       ChatMessage(
-        id: 'u${DateTime.now().microsecondsSinceEpoch}',
+        id: 'u${now.microsecondsSinceEpoch}',
         role: ChatRole.user,
         text: text,
-        timestamp: DateTime.now(),
+        timestamp: now,
       ),
     );
     setState(() => _busy = true);
     _scrollToEnd();
 
-    Future.delayed(const Duration(milliseconds: 900), () {
-      if (!mounted) return;
-      store.appendMessage(
-        convId,
-        ChatMessage(
-          id: 'a${DateTime.now().microsecondsSinceEpoch}',
-          role: ChatRole.assistant,
-          text: '已收到任务。当前为演示模式，接入本地模型后这里会展示真实的拆解与执行结果。',
-          timestamp: DateTime.now(),
-          steps: const ['解析指令', '匹配可用 SKILL', '等待模型推理'],
-          toolCalls: const [
-            ToolCall(
-              name: 'runtime.status',
-              summary: '检查本地模型与会话状态',
-              status: ToolCallStatus.success,
-              durationMs: 8,
-              server: '本地',
-            ),
-          ],
+    // 送给模型的历史：本会话里除最后这条用户消息之外的内容 + 本次输入。
+    final history = store.messagesOf(convId);
+    final turns = <LlmMessage>[
+      for (final m in history.take(history.length - 1))
+        if (m.text.trim().isNotEmpty)
+          LlmMessage(m.role == ChatRole.assistant ? 'assistant' : 'user', m.text),
+      LlmMessage('user', text),
+    ];
+
+    String? assistantId;
+    try {
+      final model = models.active;
+      if (model.status != ModelStatus.ready) {
+        throw const LlmUnavailable('还没有可用的本地模型：去「设置 → 模型管理」下载一个，再回来对话。');
+      }
+
+      final stream = llm.generate(
+        LlmRequest(
+          modelId: model.id,
+          modelName: model.name,
+          modelPath: models.storage
+              .fileFor(id: model.id, filename: model.filename)
+              .path,
+          messages: turns,
+          systemPrompt: _systemPrompt,
+          contextSize: model.contextLength ?? 4096,
+          maxTokens: 512,
         ),
       );
+
+      await for (final piece in stream) {
+        if (!mounted) break;
+        if (assistantId == null) {
+          final msg = ChatMessage(
+            id: 'a${DateTime.now().microsecondsSinceEpoch}',
+            role: ChatRole.assistant,
+            text: piece,
+            timestamp: DateTime.now(),
+          );
+          store.appendMessage(convId, msg);
+          assistantId = msg.id;
+        } else {
+          store.appendMessageText(convId, assistantId, piece);
+        }
+        _autoScroll();
+      }
+
+      if (assistantId == null) {
+        _appendAssistantNote(store, convId, '（模型没有返回内容，换个问法试试）');
+      }
+    } on LlmUnavailable catch (e) {
+      _appendAssistantNote(store, convId, e.message);
+    } catch (e) {
+      _appendAssistantNote(store, convId, '推理失败：$e');
+    } finally {
       if (mounted) setState(() => _busy = false);
       _scrollToEnd();
+    }
+  }
+
+  void _appendAssistantNote(ConversationStore store, String convId, String text) {
+    store.appendMessage(
+      convId,
+      ChatMessage(
+        id: 'a${DateTime.now().microsecondsSinceEpoch}',
+        role: ChatRole.assistant,
+        text: text,
+        timestamp: DateTime.now(),
+      ),
+    );
+  }
+
+  /// 流式输出时按 120ms 节流自动滚到底，避免每个 token 都打断用户手势。
+  void _autoScroll() {
+    final now = DateTime.now();
+    if (now.difference(_lastAutoScroll).inMilliseconds < 120) return;
+    _lastAutoScroll = now;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
     });
   }
 
@@ -148,6 +213,7 @@ class _ChatPageState extends State<ChatPage> {
               controller: _controller,
               busy: _busy,
               onSend: _send,
+              onStop: () => context.llm.cancel(),
               onVoice: () => _toast(context, '语音输入：接入后在本地识别，不上传'),
               onSkills: () => _toast(context, '技能面板：选择一个 SKILL 交给管家'),
             ),
@@ -280,6 +346,7 @@ class _InputBar extends StatelessWidget {
     required this.controller,
     required this.busy,
     required this.onSend,
+    required this.onStop,
     required this.onVoice,
     required this.onSkills,
   });
@@ -287,6 +354,7 @@ class _InputBar extends StatelessWidget {
   final TextEditingController controller;
   final bool busy;
   final VoidCallback onSend;
+  final VoidCallback onStop;
   final VoidCallback onVoice;
   final VoidCallback onSkills;
 
@@ -331,10 +399,8 @@ class _InputBar extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   GlassIconButton(
-                    icon: Icon(busy
-                        ? CupertinoIcons.hourglass
-                        : CupertinoIcons.arrow_up),
-                    onPressed: busy ? () {} : onSend,
+                    icon: Icon(busy ? CupertinoIcons.stop : CupertinoIcons.arrow_up),
+                    onPressed: busy ? onStop : onSend,
                     size: 44,
                     style: GlassButtonStyle.prominent,
                   ),
